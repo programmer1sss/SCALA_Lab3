@@ -1,12 +1,15 @@
 import scala.collection.mutable.ArrayBuffer
+import scala.util.Random
 
 class Teacher(
-  name: String,
-  age: Int,
-  address: Address,
-  private var _salary: Double,
-  private val _studentLimit: Int
-) extends Human(name, age, address) {
+    name: String,
+    age: Int,
+    token: Token,
+    address: Address,
+    private var _salary: Double,
+    private val _studentLimit: Int,
+    private var _coursePrice: Token
+) extends Human(name, age, token, address) {
 
   private val _students: ArrayBuffer[Student] = ArrayBuffer.empty[Student]
 
@@ -14,11 +17,17 @@ class Teacher(
   def salary: Double = _salary
   def studentLimit: Int = _studentLimit
   def students: List[Student] = _students.toList
+  def coursePrice: Token = _coursePrice
+  
 
   // ===== Сетер =====
   def salary_=(s: Double): Unit = {
     require(s >= 0, s"Зарплата не може бути від'ємною: $s")
     _salary = s
+  }
+  def coursePrice_=(cp: Token): Unit = {
+    require(cp.Amount >= 0, "Вартість курсу не може бути від'ємною")
+    _coursePrice = cp
   }
 
   // ===== Додавання (з перевіркою дубліката за посиланням) =====
@@ -35,12 +44,14 @@ class Teacher(
     }
   }
 
-  // ===== Прибирання =====
+// ===== Прибирання =====
   def removeStudent(s: Student): Boolean = {
     val idx = _students.indexOf(s)
     if (idx >= 0) { _students.remove(idx); true }
     else false
   }
+
+  def clearStudents(): Unit = _students.clear()
 
   // ===== 1. Пошук студентів за групою =====
   def findStudentsByGroup(group: String): List[Student] =
@@ -57,10 +68,43 @@ class Teacher(
     println(s"Зарплата:  $salary")
     println(s"Ліміт:     $studentLimit")
     println(s"Студентів: ${_students.size}")
+    println(s"Токінів:   $token")
+    println(s"Вартість курсу токінів:   $coursePrice")
+
     if (_students.nonEmpty) {
       println("Список студентів:")
       _students.foreach(s =>
-        println(s"  - ${s.name} (група ${s.group}, оцінка ${s.grade})"))
+        println(s"  - ${s.name} (група ${s.group}, оцінка ${s.grade}, токен ${s.tokenInfo})")
+      )
     }
   }
+
+  def randomTeacher(id: Int, cities: List[Address]): Teacher = {
+    val firstNames = List(
+      "Ruslan",
+      "Oksana",
+      "Petro",
+      "Iryna",
+      "Andrii",
+      "Sofiia",
+      "Taras",
+      "Lesia",
+      "Bohdan",
+      "Olena"
+    )
+    val name = firstNames(Random.nextInt(firstNames.size)) + s"_$id"
+    val age = Random.nextInt(60 - 25) + 25
+    val city = cities(Random.nextInt(cities.size))
+    val salary = (Random.nextInt(30) + 10) * 1000.0
+    val exp = Random.nextInt(35)
+    val token = new Token(0, "UAH")
+    token.randomize()
+    val coursePrice = new Token(Random.nextInt(91) + 10, token.Symb)
+    new Teacher(name, age, token, city, salary, studentLimit,coursePrice)
+  }
+
+  def generateTeachers(n: Int, cities: List[Address]): List[Teacher] =
+    (1 to n).map(i => randomTeacher(i, cities)).toList
+  
+ 
 }

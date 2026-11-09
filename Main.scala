@@ -1,110 +1,179 @@
+import scala.collection.mutable.ArrayBuffer
+
 object Main {
-  def main(args: Array[String]): Unit = {
 
-    // ===== Адреси =====
-    val kyiv  = Address("Ukraine", "Kyiv")
-    val lviv  = Address("Ukraine", "Lviv")
-    val odesa = Address("Ukraine", "Odesa")
-    val kharkiv = Address("Ukraine", "Kharkiv")
+  def createUniversityData(factory: UniversityFactory): DataList = {
+    val dataList = new DataList()
 
-    // ===== Студенти =====
-    val ivan     = new Student("Ivan",     18, kyiv,  "131 M")
-    val valerii  = new Student("Valerii",  19, kyiv,  "131 M")
-    val olena    = new Student("Olena",    20, lviv,  "132 M")
-    val mykola   = new Student("Mykola",   18, odesa, "131 M")
+    // 1. Створення викладачів через фабрику
+    val teachersCount = 4
+    val teachers =
+      (1 to teachersCount).map(id => factory.createTeacher(id)).toList
 
-    // ===== Викладачі =====
-    val ruslan = new Teacher("Ruslan", 45, kyiv, 15000.0, 5)
-    val oksana = new Teacher("Oksana", 38, lviv, 18000.0, 3)
+    // 2. Створення студентів через фабрику
+    val studentsCount = 15
+    val students =
+      (1 to studentsCount).map(id => factory.createStudent(id)).toList
 
-    // Додаємо студентів
-    ruslan.addStudent(ivan)
-    ruslan.addStudent(valerii)
-    ruslan.addStudent(mykola)
-    ruslan.addStudent(ivan)   // ❌ дублікат за посиланням
+    // 3. Розподіл студентів по викладачах з урахуванням ліміту
+    if (teachers.nonEmpty) {
+      val shuffledStudents = scala.util.Random.shuffle(students)
+      val perTeacher =
+        math.ceil(shuffledStudents.size.toDouble / teachers.size).toInt
+      val studentChunks = shuffledStudents.grouped(perTeacher).toList
 
-    oksana.addStudent(olena)
-    oksana.addStudent(valerii)
-
-    // ===== DataList =====
-    val data = new DataList()
-    data.add(ruslan)
-    data.add(oksana)
-    data.add(new Teacher("Petro", 50, kharkiv, 12000.0, 4))  // інше місто
-
-    println("########## ВСІ ВИКЛАДАЧІ ##########")
-    data.printAll()
-
-    // ===== 1. Пошук за групою =====
-    println("\n########## 1. Студенти групи '131 M' у Ruslan ##########")
-    val g131 = ruslan.findStudentsByGroup("131 M")
-    if (g131.isEmpty) println("Немає студентів у групі 131 M")
-    else g131.foreach(s => println(s"  ${s.name} (${s.grade})"))
-
-    println("\n########## 1. Студенти групи '999 X' (немає) ##########")
-    val g999 = ruslan.findStudentsByGroup("999 X")
-    if (g999.isEmpty) println("Немає студентів у групі 999 X")
-    else g999.foreach(s => println(s"  ${s.name}"))
-
-    // ===== 2. Середня оцінка =====
-    println("\n########## 2. Середня оцінка Ruslan ##########")
-    ruslan.averageEstimation match {
-      case Some(avg) => println(f"Середня: $avg%.2f")
-      case None      => println("Немає студентів — середньої немає")
-    }
-
-    println("\n########## 2. Середня оцінка Petro (немає студентів) ##########")
-    data.findByName("Petro").headOption.foreach { p =>
-      p.averageEstimation match {
-        case Some(avg) => println(f"Середня: $avg%.2f")
-        case None      => println("Немає студентів — середньої немає")
+      teachers.zip(studentChunks).foreach { case (teacher, chunk) =>
+        chunk.foreach(s => teacher.addStudent(s))
       }
     }
 
-    // ===== 3. Пошук викладачів за містом =====
-    println("\n########## 3. Викладачі у Kyiv ##########")
-    val kyivTeachers = data.findTeachersByCity("Kyiv")
-    if (kyivTeachers.isEmpty) println("Немає викладачів у Kyiv")
-    else kyivTeachers.foreach(t => println(s"  ${t.name} — ${t.address}"))
+    // 4. Додавання викладачів у колекцію
+    teachers.foreach(t => dataList.add(t))
 
-    println("\n########## 3. Викладачі у Kharkiv ##########")
-    val kharkivTeachers = data.findTeachersByCity("Kharkiv")
-    if (kharkivTeachers.isEmpty) println("Немає викладачів у Kharkiv")
-    else kharkivTeachers.foreach(t => println(s"  ${t.name} — ${t.address}"))
-
-    println("\n########## 3. Викладачі у Berlin (немає) ##########")
-    val berlin = data.findTeachersByCity("Berlin")
-    if (berlin.isEmpty) println("Немає викладачів у Berlin")
-    else berlin.foreach(t => println(s"  ${t.name}"))
-
-    // ===== 4. Сума студентів =====
-    println("\n########## 4. Сума студентів у всіх викладачів ##########")
-    println(s"Всього записів: ${data.totalStudentAssignments}")
-
-    println("\n########## 4. Сума у порожньому DataList ##########")
-    val emptyData = new DataList()
-    println(s"Всього записів: ${emptyData.totalStudentAssignments}")
-
-    // ===== 5. Перевірка порожніх рядків =====
-    println("\n########## 5. Перевірка порожніх рядків ##########")
-
-    testRequire("Порожнє ім'я",          () => new Student("", 18, kyiv, "131 M"))
-    testRequire("Пробіли в імені",       () => new Student("   ", 18, kyiv, "131 M"))
-    testRequire("Порожня група",         () => new Student("Ivan", 18, kyiv, ""))
-    testRequire("Пробіли в групі",       () => new Student("Ivan", 18, kyiv, "   "))
-    testRequire("Порожня країна",        () => Address("", "Kyiv"))
-    testRequire("Порожнє місто",         () => Address("Ukraine", " "))
-    testRequire("Коректні дані",         () => new Student("Ivan", 18, kyiv, "131 M"))
+    dataList
   }
 
-  // Допоміжний метод для демонстрації require
-  def testRequire(label: String, block: () => Any): Unit = {
-    try {
-      block()
-      println(s"  ✅ $label — ок")
-    } catch {
-      case e: IllegalArgumentException =>
-        println(s"  ❌ $label — ${e.getMessage}")
+  def main(args: Array[String]): Unit = {
+    val ksuFactory: UniversityFactory = new KhersonUniversityFactory()
+    val onuFactory: UniversityFactory = new OdesaUniversityFactory()
+    val lnuFactory: UniversityFactory = new LvivUniversityFactory()
+
+    println(s"=== Створення даних для: ${ksuFactory.universityName} ===")
+    val ksuData: DataList = createUniversityData(ksuFactory)
+    ksuData.printAll()
+    println(
+      s"Загальна кількість призначених студентів ХДУ: ${ksuData.totalStudentAssignments}\n"
+    )
+
+    println(s"=== Створення даних для: ${onuFactory.universityName} ===")
+    val onuData: DataList = createUniversityData(onuFactory)
+    onuData.printAll()
+    println(
+      s"Загальна кількість призначених студентів ОНУ: ${onuData.totalStudentAssignments}\n"
+    )
+
+    println(s"=== Створення даних для: ${lnuFactory.universityName} ===")
+    val lnuData: DataList = createUniversityData(lnuFactory)
+    lnuData.printAll()
+    println(
+      s"Загальна кількість призначених студентів ЛНУ: ${lnuData.totalStudentAssignments}\n"
+    )
+
+    val ksuStudents: ArrayBuffer[Student] = ksuData.allStudents
+    println(s"Список студентів ХДУ (${ksuStudents.size}):")
+    ksuStudents.foreach(s => println(s"  $s"))
+
+    val allKsuStudents = ksuData.all.flatMap(_.students).distinct
+    allKsuStudents.foreach { s =>
+      s.addTokens(10.0)
     }
+
+// Перевірка спроможності сплати курса
+// ==========================================
+    ksuData.all.foreach { teacher =>
+      println(
+        s"\nПеревірка студентів для: ${teacher.name} (Вартість: ${teacher.coursePrice})"
+      )
+
+      val (cantAfford, canAfford) =
+        teacher.students.partition(_.token.Amount < teacher.coursePrice.Amount)
+
+      if (cantAfford.isEmpty) {
+        println("  Всі студенти можуть оплатити курс.")
+      } else {
+        println("  Не вистачає токенів:")
+        cantAfford.foreach { s =>
+          val shortage = teacher.coursePrice.Amount - s.token.Amount
+          println(
+            f"    - ${s.name}: баланс ${s.token.Amount}%.2f (не вистачає $shortage%.2f)"
+          )
+        }
+      }
+    }
+
+    // РОБОТА З БІРЖЕЮ (EXCHANGE)
+// ==========================================
+
+    println("\n=== Демонстрація роботи біржі ===")
+
+    // 1. Ініціалізація біржі фіатом та початковим пулом токенів KSU
+    val initialReserve = new Token(1000.0, ksuFactory.defaultTokenSymbol)
+    Exchange.init(fiat = 50000.0, token = initialReserve)
+
+    println(f"Початковий стан біржі:")
+    println(f"  Фіат: ${Exchange.getFiatBalance}%.2f UAH")
+    println(
+      f"  Токени: ${Exchange.getTokenBalance}%.2f ${ksuFactory.defaultTokenSymbol}"
+    )
+    println(f"  Ціна токена: ${Exchange.getTokenPrice()}%.4f UAH\n")
+
+    val tokensToSell = new Token(20.0, ksuFactory.defaultTokenSymbol)
+    println(
+      s"-> Спроба продати біржі ${tokensToSell.Amount} ${tokensToSell.Symb}..."
+    )
+    Exchange.sell(tokensToSell)
+
+    println(f"Стан біржі після sell:")
+    println(f"  Фіат: ${Exchange.getFiatBalance}%.2f UAH")
+    println(
+      f"  Токени: ${Exchange.getTokenBalance}%.2f ${ksuFactory.defaultTokenSymbol}"
+    )
+    println(f"  Нова ціна токена: ${Exchange.getTokenPrice()}%.4f UAH")
+    println("\n")
+    println("\n================================================")
+    println("\n")
+
+// ==========================================
+
+    // 1. Ищем студента по имени в ksuData
+    val targetName = "Олександр" // часть имени или полное имя
+    val maybeStudent: Option[Student] =
+      ksuData.allStudents.find(_.name.contains(targetName))
+
+    maybeStudent match {
+      case Some(student) =>
+        println(s"Знайдено студента: ${student.name}")
+        println(s"Поточний стан студента: ${student.tokenInfo}")
+
+        println("\n")
+        println("\n================================================")
+        println("\n")
+
+        // 2. Определяем токен и сумму покупки
+        val tokensToBuy = new Token(15.0, ksuFactory.defaultTokenSymbol)
+
+        try {
+          // 3. Биржа продает токен студенту (вызывается Exchange.buy:
+          // биржа списывает токен из резерва и получает фиат)
+          Exchange.buy(tokensToBuy)
+
+          // 4. Начисляем купленные токены студенту
+          student.addTokens(tokensToBuy.Amount)
+
+          println(
+            s"Успішно продано ${tokensToBuy.Amount} ${tokensToBuy.Symb} студенту ${student.name}"
+          )
+
+          println("\n")
+          println("\n================================================")
+          println("\n")
+
+          println(s"Оновлений стан токенів: ${student.tokenInfo}")
+
+          println("\n")
+          println("\n================================================")
+          println("\n")
+
+          println(f"Залишок токенів на біржі: ${Exchange.getTokenBalance}%.2f")
+        } catch {
+          case ex: Exception =>
+            println(s"Помилка операції на біржі: ${ex.getMessage}")
+        }
+
+      case None =>
+        println(s"Студента з ім'ям '$targetName' не знайдено.")
+    }
+
   }
+
 }

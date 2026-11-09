@@ -1,7 +1,8 @@
 class Human(
-  private var _name: String,
-  private var _age: Int,
-  private var _address: Address
+    private var _name: String,
+    private var _age: Int,
+    protected var _token: Token,
+    private var _address: Address
 ) {
   require(_name.trim.nonEmpty, "Ім'я не може бути порожнім")
   require(_age >= 0 && _age <= 150, s"Некоректний вік: $_age")
@@ -9,6 +10,7 @@ class Human(
   def name: String = _name
   def age: Int = _age
   def address: Address = _address
+  def token: Token = _token
 
   def name_=(n: String): Unit = {
     require(n.trim.nonEmpty, "Ім'я не може бути порожнім")
@@ -26,5 +28,9 @@ class Human(
     println(s"Ім'я:   $name")
     println(s"Вік:    $age")
     println(s"Адреса: $address")
+  }
+
+  def addTokens(amount: Double): Unit = {
+    this._token = this._token + new Token(amount, this._token.Symb)
   }
 }
