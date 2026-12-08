@@ -21,9 +21,17 @@ class KhersonUniversityFactory extends UniversityFactory {
     new Address("Україна", "Івано-Франківськ")
   )
 
-  private val firstNames = List("Олександр", "Марія", "Дмитро", "Олена", "Ігор")
-  private val lastNames = List("Шевченко", "Бондаренко", "Коваль", "Ткач")
-
+  private val firstNames = List(
+    "Ruslan", "Oksana", "Petro", "Iryna", "Andrii",
+    "Sofiia", "Taras", "Lesia", "Bohdan", "Olena",
+    "Mykola", "Kateryna", "Dmytro", "Anna", "Yurii"
+  )
+  private val lastNames = List(
+    "Shevchenko", "Kovalenko", "Bondarenko", "Tkachenko", "Kravchenko",
+    "Melnyk", "Boyko", "Kovalchuk", "Oliinyk", "Shevchuk",
+    "Polishchuk", "Lysenko", "Marchenko", "Rudenko", "Savchenko",
+    "Moroz", "Tkachuk", "Koval", "Hrytsenko", "Danylenko"
+  )
   override def createAddress(): Address = {
     allowedAddresses(Random.nextInt(allowedAddresses.size))
   }
@@ -59,9 +67,17 @@ class OdesaUniversityFactory extends UniversityFactory {
     new Address("Україна", "Чорноморськ")
   )
 
-  private val firstNames = List("Андрій", "Катерина", "Максим", "Анна", "Сергій")
-  private val lastNames = List("Іваненко", "Кравченко", "Поліщук", "Мороз")
-
+  private val firstNames = List(
+    "Ruslan", "Oksana", "Petro", "Iryna", "Andrii",
+    "Sofiia", "Taras", "Lesia", "Bohdan", "Olena",
+    "Mykola", "Kateryna", "Dmytro", "Anna", "Yurii"
+  )
+  private val lastNames = List(
+    "Shevchenko", "Kovalenko", "Bondarenko", "Tkachenko", "Kravchenko",
+    "Melnyk", "Boyko", "Kovalchuk", "Oliinyk", "Shevchuk",
+    "Polishchuk", "Lysenko", "Marchenko", "Rudenko", "Savchenko",
+    "Moroz", "Tkachuk", "Koval", "Hrytsenko", "Danylenko"
+  )
   override def createAddress(): Address = {
     allowedAddresses(Random.nextInt(allowedAddresses.size))
   }
@@ -96,8 +112,17 @@ class LvivUniversityFactory extends UniversityFactory {
     Address("Україна", "Львів")
   )
 
-  private val firstNames = List("Андрій", "Катерина", "Максим", "Анна", "Сергій")
-  private val lastNames = List("Іваненко", "Кравченко", "Поліщук", "Мороз")
+   private val firstNames = List(
+    "Ruslan", "Oksana", "Petro", "Iryna", "Andrii",
+    "Sofiia", "Taras", "Lesia", "Bohdan", "Olena",
+    "Mykola", "Kateryna", "Dmytro", "Anna", "Yurii"
+  )
+  private val lastNames = List(
+    "Shevchenko", "Kovalenko", "Bondarenko", "Tkachenko", "Kravchenko",
+    "Melnyk", "Boyko", "Kovalchuk", "Oliinyk", "Shevchuk",
+    "Polishchuk", "Lysenko", "Marchenko", "Rudenko", "Savchenko",
+    "Moroz", "Tkachuk", "Koval", "Hrytsenko", "Danylenko"
+  )
 
   override def createAddress(): Address = {
     allowedAddresses(Random.nextInt(allowedAddresses.size))
