@@ -1,45 +1,19 @@
+import java.util.concurrent.ThreadLocalRandom
+import scala.concurrent.{ExecutionContext, Future}
 import scala.util.Random
 
 class Generator {
   private val FirstNames = List(
-    "Ruslan",
-    "Oksana",
-    "Petro",
-    "Iryna",
-    "Andrii",
-    "Sofiia",
-    "Taras",
-    "Lesia",
-    "Bohdan",
-    "Olena",
-    "Mykola",
-    "Kateryna",
-    "Dmytro",
-    "Anna",
-    "Yurii"
+    "Ruslan", "Oksana", "Petro", "Iryna", "Andrii",
+    "Sofiia", "Taras", "Lesia", "Bohdan", "Olena",
+    "Mykola", "Kateryna", "Dmytro", "Anna", "Yurii"
   )
 
   private val LastNames = List(
-    "Shevchenko",
-    "Kovalenko",
-    "Bondarenko",
-    "Tkachenko",
-    "Kravchenko",
-    "Melnyk",
-    "Boyko",
-    "Kovalchuk",
-    "Oliinyk",
-    "Shevchuk",
-    "Polishchuk",
-    "Lysenko",
-    "Marchenko",
-    "Rudenko",
-    "Savchenko",
-    "Moroz",
-    "Tkachuk",
-    "Koval",
-    "Hrytsenko",
-    "Danylenko"
+    "Shevchenko", "Kovalenko", "Bondarenko", "Tkachenko", "Kravchenko",
+    "Melnyk", "Boyko", "Kovalchuk", "Oliinyk", "Shevchuk",
+    "Polishchuk", "Lysenko", "Marchenko", "Rudenko", "Savchenko",
+    "Moroz", "Tkachuk", "Koval", "Hrytsenko", "Danylenko"
   )
 
   private val Countries = List("Україна", "Польща", "Німеччина")
@@ -71,9 +45,7 @@ class Generator {
   ): Teacher = {
     require(cities.nonEmpty, "Потрібен хоча б один Address")
 
-    val name = "Teacher " + FirstNames(
-      Random.nextInt(FirstNames.size)
-    ) + " " + LastNames(Random.nextInt(LastNames.size))
+    val name = "Teacher " + FirstNames(Random.nextInt(FirstNames.size)) + " " + LastNames(Random.nextInt(LastNames.size))
     val age = Random.nextInt(60 - 25) + 25 // 25..59
     val city = cities(Random.nextInt(cities.size))
     val salary = (Random.nextInt(30) + 10) * 1000.0 // 10_000..39_000
@@ -102,17 +74,14 @@ class Generator {
   ): Student = {
     require(cities.nonEmpty, "Потрібен хоча б один Address")
 
-    val name = "Student " + FirstNames(
-      Random.nextInt(FirstNames.size)
-    ) + " " + LastNames(Random.nextInt(LastNames.size))
+    val name = "Student " + FirstNames(Random.nextInt(FirstNames.size)) + " " + LastNames(Random.nextInt(LastNames.size))
     val age = Random.nextInt(25 - 17) + 17
     val city = cities(Random.nextInt(cities.size))
-    val group =
-      s"${GroupPrefixes(Random.nextInt(GroupPrefixes.size))}-${Random.nextInt(4) + 21}"
+    val group = s"${GroupPrefixes(Random.nextInt(GroupPrefixes.size))}-${Random.nextInt(4) + 21}"
     val amount = math.round(Random.nextDouble() * 10000) / 100.0
     val token = new Token(amount, symb)
 
-    new Student(name, age, token, city, group) // ← 4 аргументи
+    new Student(name, age, token, city, group)
   }
 
   def generateStudents(
@@ -140,7 +109,7 @@ class Generator {
     val added = scala.collection.mutable.Map.empty[Teacher, Int]
 
     teachers.zipAll(chunks, teachers.head, Nil).foreach { case (t, chunk) =>
-      val taken = chunk.count(t.addStudent) // addStudent повертає Boolean
+      val taken = chunk.count(t.addStudent)
       added(t) = taken
     }
 
@@ -151,7 +120,7 @@ class Generator {
       n: Int,
       seed: Long,
       cities: List[Address] = defaultCities,
-      token: Token
+      tokenTemplate: Token
   ): List[Teacher] = {
     val rnd = new Random(seed)
     (1 to n).map { i =>
@@ -160,9 +129,31 @@ class Generator {
       val city = cities(rnd.nextInt(cities.size))
       val salary = (rnd.nextInt(30) + 10) * 1000.0
       val studentLimit = math.min(rnd.nextInt(35) / 2, 8) + 1
-      token.randomize()
-      val coursePrice = new Token(rnd.nextInt(91) + 10, token.Symb)
-      new Teacher(name, age, token, city, salary, studentLimit, coursePrice)
+      val randomizedAmount = math.round(rnd.nextDouble() * 10000) / 100.0
+      val teacherToken = new Token(randomizedAmount, tokenTemplate.Symb)
+      val coursePrice = new Token(rnd.nextInt(91) + 10, tokenTemplate.Symb)
+      new Teacher(name, age, teacherToken, city, salary, studentLimit, coursePrice)
     }.toList
+  }
+
+  def generateStudentsAsync(
+      n: Int,
+      symb: String,
+      cities: List[Address] = defaultCities
+  )(implicit ec: ExecutionContext): Future[List[Student]] = {
+    require(n >= 0, s"n має бути >= 0, отримано $n")
+    if (n == 0) return Future.successful(Nil)
+
+    val parallelism = Runtime.getRuntime.availableProcessors()
+    val chunkSize = math.max(1, math.ceil(n.toDouble / parallelism).toInt)
+    val ranges = (1 to n).grouped(chunkSize).toList
+
+    Future
+      .traverse(ranges) { range =>
+        Future {
+          range.map(id => randomStudent(id, symb, cities)).toList
+        }
+      }
+      .map(_.flatten)
   }
 }

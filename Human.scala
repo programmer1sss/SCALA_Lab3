@@ -33,4 +33,8 @@ class Human(
   def addTokens(amount: Double): Unit = {
     this._token = this._token + new Token(amount, this._token.Symb)
   }
+
+  def removeTokens(amount: Double): Unit = {
+    this._token = this._token - new Token(amount, this._token.Symb)
+  }
 }

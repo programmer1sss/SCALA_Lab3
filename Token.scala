@@ -1,26 +1,30 @@
 import scala.util.Random
-import scala.compiletime.uninitialized
 
-class Token(private var _amount: Double, private var _symb: String) {
+class Token(private val _amount: Double, private val _symb: String) {
   def Amount: Double = _amount
   def Symb: String = _symb
 
-  def Token_inf(): String = s"Amount: ${_amount} ${_symb}"
+  def Token_inf(): String = f"Amount: ${_amount}%.2f ${_symb}"
 
   def +(value: Token): Token = {
-    if (this._symb == value.Symb)
-      new Token(this._amount + value.Amount, this._symb)
-    else
-      throw new IllegalArgumentException("Not match token symb!")
+    if (this._symb == value.Symb) {
+     
+      val sum = math.round((this._amount + value.Amount) * 100.0) / 100.0
+      new Token(sum, this._symb)
+    } else {
+      throw new IllegalArgumentException("Символи токенів не збігаються!")
+    }
   }
 
   def -(value: Token): Token = {
-    if (this._symb == value.Symb && this._amount >= value.Amount)
-      new Token(this._amount - value.Amount, this._symb)
-    else
+    if (this._symb == value.Symb && this._amount >= value.Amount) {
+      val diff = math.round((this._amount - value.Amount) * 100.0) / 100.0
+      new Token(diff, this._symb)
+    } else {
       throw new IllegalArgumentException(
-        "Not match token symb or insufficient amount!"
+        "Символи токенів не збігаються або недостатньо коштів!"
       )
+    }
   }
 
   override def toString: String = Token_inf()
@@ -29,15 +33,13 @@ class Token(private var _amount: Double, private var _symb: String) {
     math.round(Random.nextDouble() * 10000) / 100.0,
     this._symb
   )
-
 }
 
 trait Trading {
-
-  /** Продать amount токенов бирже (получить фиат) */
+  /** Продати amount токенів біржі (отримати фіат) */
   def sell(amount: Token): Unit
 
-  /** Купить amount токенов у биржи (отдать фиат) */
+  /** Купити amount токенів у біржі (віддати фіат) */
   def buy(amount: Token): Unit
 }
 
@@ -48,17 +50,17 @@ object Exchange extends Trading {
 
   def init(fiat: Double, token: Token): Unit = {
     if (!initialized) {
-      require(fiat > 0, "Начальный объем фиата должен быть положительным")
-      require(token.Amount > 0, "Количество токенов должно быть положительным")
+      require(fiat > 0, "Початковий обсяг фіату має бути додатним")
+      require(token.Amount > 0, "Кількість токенів має бути додатною")
       this.fiat = fiat
       this.token = token
       initialized = true
     } else {
-      println("Exchange is already initialized!")
+      println("Біржа вже ініціалізована!")
     }
   }
 
-  // Цена 1 токена в фиате: фиат / токены
+  // Ціна 1 токена у фіаті: фіат / токени
   def getTokenPrice(): Double =
     if (token.Amount == 0.0) 0.0 else fiat / token.Amount
 
@@ -68,11 +70,11 @@ object Exchange extends Trading {
   // Користувач купує у біржі (біржа ВІДДАЄ токени):
   override def buy(arg: Token): Unit = {
     if (!initialized)
-      throw new IllegalStateException("Биржа не инициализирована")
+      throw new IllegalStateException("Біржу не ініціалізовано")
     if (this.token.Symb != arg.Symb)
-      throw new IllegalArgumentException("Несовместимый символ токена")
+      throw new IllegalArgumentException("Несумісний символ токена")
     if (this.token.Amount < arg.Amount)
-      throw new IllegalArgumentException("Недостаточно токенов на бирже")
+      throw new IllegalArgumentException("Недостатньо токенів на біржі")
 
     val price = getTokenPrice()
     val totalCost = arg.Amount * price
@@ -82,19 +84,19 @@ object Exchange extends Trading {
     this.fiat += totalCost
   }
 
-// Користувач продає біржі (біржа ОТРИМУЄ токени):
+  // Користувач продає біржі (біржа ОТРИМУЄ токени):
   override def sell(arg: Token): Unit = {
     if (!initialized)
-      throw new IllegalStateException("Биржа не инициализирована")
+      throw new IllegalStateException("Біржу не ініціалізовано")
     if (this.token.Symb != arg.Symb)
-      throw new IllegalArgumentException("Несовместимый символ токена")
+      throw new IllegalArgumentException("Несумісний символ токена")
 
     val price = getTokenPrice()
     val payout = arg.Amount * price
 
     if (this.fiat < payout)
       throw new IllegalArgumentException(
-        "Недостаточно фиата на бирже для выплаты"
+        "Недостатньо фіату на біржі для виплати"
       )
 
     // Токени на біржі ЗБІЛЬШУЮТЬСЯ:

@@ -34,17 +34,17 @@ class KhersonUniversityFactory extends UniversityFactory {
   }
 
   override def createStudent(id: Int): Student = {
-    val name = s"Студент ХДУ ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
+    val name = s"Студент ХДУ #$id ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
     val age = Random.nextInt(25 - 17) + 17
     val group = s"КН-${Random.nextInt(4) + 21}"
     new Student(name, age, createToken(), createAddress(), group)
   }
 
   override def createTeacher(id: Int): Teacher = {
-    val name = s"Викладач ХДУ ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
+    val name = s"Викладач ХДУ #$id ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
     val age = Random.nextInt(60 - 28) + 28
     val salary = (Random.nextInt(25) + 15) * 1000.0
-    val limit = Random.nextInt(5) + 3
+    val limit = Random.nextInt(30) + 3
     val coursePrice: Token = createToken(10.0, 100.0)
     new Teacher(name, age, createToken(50.0, 300.0), createAddress(), salary, limit, coursePrice)
   }
@@ -72,14 +72,14 @@ class OdesaUniversityFactory extends UniversityFactory {
   }
 
   override def createStudent(id: Int): Student = {
-    val name = s"Студент ОНУ ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
+    val name = s"Студент ОНУ #$id ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
     val age = Random.nextInt(25 - 17) + 17
     val group = s"ІП-${Random.nextInt(4) + 21}"
     new Student(name, age, createToken(), createAddress(), group)
   }
 
   override def createTeacher(id: Int): Teacher = {
-    val name = s"Викладач ОНУ ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
+    val name = s"Викладач ОНУ #$id ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
     val age = Random.nextInt(60 - 30) + 30
     val salary = (Random.nextInt(30) + 12) * 1000.0
     val limit = Random.nextInt(6) + 4
@@ -87,12 +87,13 @@ class OdesaUniversityFactory extends UniversityFactory {
     new Teacher(name, age, createToken(40.0, 250.0), createAddress(), salary, limit, coursePrice)
   }
 }
+
 // 3. Фабрика для Львівського національного університету
 class LvivUniversityFactory extends UniversityFactory {
   override val universityName: String = "Львівський національний університет"
-  override val defaultTokenSymbol: String = "ONU"
+  override val defaultTokenSymbol: String = "LNU"
   override val allowedAddresses: List[Address] = List(
-    new Address("Україна", "ОЛьвів")
+    Address("Україна", "Львів")
   )
 
   private val firstNames = List("Андрій", "Катерина", "Максим", "Анна", "Сергій")
@@ -108,14 +109,14 @@ class LvivUniversityFactory extends UniversityFactory {
   }
 
   override def createStudent(id: Int): Student = {
-    val name = s"Студент ЛНУ ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
+    val name = s"Студент ЛНУ #$id ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
     val age = Random.nextInt(25 - 17) + 17
     val group = s"ІП-${Random.nextInt(4) + 21}"
     new Student(name, age, createToken(), createAddress(), group)
   }
 
   override def createTeacher(id: Int): Teacher = {
-    val name = s"Викладач ЛНУ ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
+    val name = s"Викладач ЛНУ #$id ${firstNames(Random.nextInt(firstNames.size))} ${lastNames(Random.nextInt(lastNames.size))}"
     val age = Random.nextInt(60 - 30) + 30
     val salary = (Random.nextInt(30) + 12) * 1000.0
     val limit = Random.nextInt(6) + 4
